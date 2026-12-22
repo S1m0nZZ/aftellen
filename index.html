@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aftellen naar 1 juli</title>
+<meta name="claude:search" content="Aftelklok voor een opleiding, met dagen, uren, minuten en seconden tot de einddatum. Toont een kalender met een vakje per dag, met stage, vakantie en weekends in eigen kleuren, het percentage in kalenderdagen en in lesdagen, en wanneer de helft bereikt is. Je kunt lesdagen bijtellen en de datums aanpassen. Geel en blauw, countdown, voortgangsteller.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd338,#211c08);--ink:light-dark(#1c1a10,#fff3c4);--blue:light-dark(#1f3fd0,#ffd338);--on:light-dark(#fff,#211c08);--red:light-dark(#d3261a,#ff7a66);--soft:light-dark(#f0bd12,#453b14);--low:light-dark(#fff,#171305);--we:light-dark(#8f8a78,#8d866c);--st:light-dark(#d6349c,#ff7cc8);--va:light-dark(#0f9350,#4fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--low);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+section{padding:clamp(24px,4vw,48px) max(5vw,16px)}section>*{max-width:1100px;margin-inline:auto}
+h1,h2,p{margin-block:0}h1{font-size:clamp(32px,5vw,44px);line-height:1.05}h2{font-size:24px;line-height:1.2}
+button,input{font:inherit;color:inherit;min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:8px;padding:6px 12px}
+button{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--bg)}
+#clock{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:12px;align-items:end;margin-block:20px 28px;font-variant-numeric:tabular-nums}
+#clock b{display:block;font-size:clamp(34px,8vw,84px);line-height:.95;font-weight:800}
+#clock div:first-child b{font-size:clamp(76px,19vw,200px);line-height:.8;color:var(--blue)}
+#clock span{display:block;margin-top:8px}
+.m{display:grid;grid-template-columns:34px repeat(31,minmax(0,1fr));gap:clamp(1px,.3vw,4px);align-items:center;margin-bottom:clamp(2px,.3vw,4px);font-size:14px}
+.m i{--c:var(--blue);aspect-ratio:1;background:var(--c);border-radius:22%;opacity:.36}
+.m .st{--c:var(--st)}.m .va{--c:var(--va)}.m .we{background:var(--we)}.m .we.st,.m .we.va{background:linear-gradient(135deg,var(--we) 50%,var(--c) 50%)}
+.m .p{opacity:1}.m .t{opacity:1;background:var(--ink);transform:scale(1.25)}.m .h{opacity:1;background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+#cal{background:var(--low);padding:clamp(8px,2vw,18px);border-radius:12px}
+#leg{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;margin-block:16px 0}#leg li{display:flex;gap:8px;align-items:baseline}#leg i{flex:none;width:14px;height:14px;border-radius:3px;background:var(--c);align-self:flex-start;margin-top:5px}
+#key{margin-top:10px}
+@media(max-width:760px){#clock{grid-template-columns:repeat(3,minmax(0,1fr))}#clock div:first-child{grid-column:1/-1}#clock div:first-child b{font-size:clamp(110px,34vw,200px)}}
+</style>
+<section class="top">
+<h1 id="title">Aftellen naar 1 juli 2027</h1>
+<div id="clock" role="timer"><div><b id="d">–</b><span>dagen</span></div><div><b id="h">–</b><span>uur</span></div><div><b id="mi">–</b><span>min</span></div><div><b id="s">–</b><span>sec</span></div></div>
+<div id="cal" role="img" aria-label="Kalender van de opleiding, een vakje per dag"></div>
+<ul id="leg"><li><i style="--c:var(--blue)"></i>Weekdag</li><li><i style="--c:var(--we)"></i>Weekend</li><li><i style="--c:var(--st)"></i>Stage: 16 tot 23 december en 19 april tot 8 juni</li><li><i style="--c:var(--va)"></i>Vakantie: 25 december tot 3 januari</li></ul>
+<p id="key"></p>
+</section>
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 56px}
+.pct{font-size:64px;font-weight:800;line-height:1.1;color:var(--blue)}
+.bar{position:relative;height:22px;background:var(--soft);border-radius:6px;margin:8px 0 14px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--blue)}.bar::after{content:"";position:absolute;left:50%;inset-block:0;width:3px;margin-left:-1.5px;background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#plus{background:var(--blue);border-color:var(--blue);color:var(--on)}
+</style>
+<section><div class="two">
+<div><h2>Kalenderdagen</h2><div class="pct" id="cp"></div><div class="bar"><i id="cb"></i></div><p id="ct"></p></div>
+<div><h2>Lesdagen</h2><div class="pct" id="lp"></div><div class="bar"><i id="lb"></i></div><p id="lt"></p>
+<div class="row"><button id="plus">+1 lesdag</button><button id="min">−1 lesdag</button></div></div>
+</div></section>
+<style>
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:16px}label{font-weight:600}form input{display:block;width:100%;margin-top:4px;font-weight:400}
+.set{padding-top:0}#err{color:var(--red);min-height:24px;margin-top:10px}
+</style>
+<section class="set"><h2>Instellingen</h2>
+<form id="f"><label>Start<input type="date" id="start"></label><label>Einde<input type="date" id="end"></label><label>Totaal lesdagen<input type="number" id="total" min="1" inputmode="numeric"></label><label>Lesdagen gehad<input type="number" id="done" min="0" inputmode="numeric"></label></form>
+<p id="err" role="status"></p><button id="reset">Beginwaarden herstellen</button></section>
+<script>{
+const $=i=>document.getElementById(i),D=864e5,KEY='aftellen-v1';
+const base={start:'2026-10-01',end:'2027-07-01',total:132,done:54,on:'2026-12-22'};
+let S={...base};try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(S.done===57&&S.on==='2026-12-22')S.done=54}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Dagnummers in UTC, zodat zomer- en wintertijd niets verschuiven
+const num=s=>Date.parse(s+'T00:00:00Z')/D;
+const now=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/D};
+const iso=n=>new Date(n*D).toISOString().slice(0,10);
+const fmt=(n,o={day:'numeric',month:'long',year:'numeric'})=>new Date(n*D).toLocaleDateString('nl-BE',{...o,timeZone:'UTC'});
+const pc=x=>x.toLocaleString('nl-BE',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const dagen=(n,w='dag')=>n+' '+w+(n===1?'':'en');
+// Periodes, eerste en laatste dag inbegrepen
+const per=[['st','Stage','2026-12-16','2026-12-23'],['va','Vakantie','2026-12-25','2027-01-03'],['st','Stage','2027-04-19','2027-06-08']].map(([c,l,a,b])=>({c,l,a:num(a),b:num(b)}));
+const inPer=n=>per.find(p=>n>=p.a&&n<=p.b),isWe=n=>[0,6].includes(new Date(n*D).getUTCDay());
+let last;
+function draw(){
+  const a=num(S.start),b=num(S.end),t=now(),len=b-a,past=Math.min(len,Math.max(0,t-a)),half=a+Math.ceil(len/2);
+  last=t;$('title').textContent='Aftellen naar '+fmt(b);
+  let h='',m=-1;
+  for(let n=a;n<b;n++){const d=new Date(n*D);
+    if(d.getUTCMonth()!==m){if(m>=0)h+='</div>';m=d.getUTCMonth();h+='<div class="m"><span>'+fmt(n,{month:'short'}).replace('.','')+'</span>'}
+    h+=`<i style="grid-column:${d.getUTCDate()+1}" title="${fmt(n)}${inPer(n)?', '+inPer(n).l:''}${isWe(n)?', weekend':''}" class="${inPer(n)?.c||''} ${isWe(n)?'we':''} ${n===t?'t':n===half?'h':n<t?'p':''}"></i>`}
+  $('cal').innerHTML=h+'</div>';
+  $('key').textContent=t<a?'De opleiding start op '+fmt(a)+'.':t>=b?'De opleiding zit erop!':'Volle kleur is voorbij, lichte kleur komt nog. Het grotere vakje is vandaag'+(t<half?', het omlijnde is de helft.':'.');
+  $('cp').textContent=pc(past/len*100);$('cb').style.width=past/len*100+'%';
+  $('ct').textContent=`${past} van ${dagen(len)} voorbij. `+(t<half?`Over de helft op ${fmt(half)}, nog ${dagen(half-t)}.`:`Over de helft sinds ${fmt(half)}.`);
+  const p=S.done/S.total*100,need=Math.ceil(S.total/2)-S.done;
+  $('lp').textContent=pc(p);$('lb').style.width=p+'%';
+  let x=`${S.done} van ${dagen(S.total,'lesdag')} gehad. `;
+  if(need>0){let n=Math.max(num(S.on)+1,num('2027-01-04')),k=0;for(;;n++){if(!isWe(n)&&!inPer(n)&&++k===need)break}
+    x+=`Nog ${dagen(need,'lesdag')} tot de helft, rond ${fmt(n)} als er vanaf 4 januari elke weekdag les is, stage en vakantie niet meegeteld.`}
+  else x+=S.done>=S.total?'Alle lesdagen zitten erop!':'Je bent aan of over de helft.';
+  $('lt').textContent=x;$('plus').disabled=S.done>=S.total;$('min').disabled=S.done<=0;
+}
+const fill=()=>['start','end','total','done'].forEach(i=>$(i).value=S[i]);
+function tick(){
+  if(now()!==last)draw();
+  const [y,m,d]=S.end.split('-').map(Number),n=new Date();
+  // Kloktijd vergelijken: hele dagen blijven kloppen over de zomertijd heen
+  const ms=Math.max(0,Date.UTC(y,m-1,d)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds())),s=ms/1000|0,z=v=>String(v).padStart(2,'0');
+  $('d').textContent=s/86400|0;$('h').textContent=z((s/3600|0)%24);$('mi').textContent=z((s/60|0)%60);$('s').textContent=z(s%60);
+}
+const step=k=>{S.done=Math.min(S.total,Math.max(0,S.done+k));S.on=iso(now());$('err').textContent='';save();fill();draw()};
+$('plus').onclick=()=>step(1);$('min').onclick=()=>step(-1);
+$('f').onsubmit=e=>e.preventDefault();
+$('f').onchange=e=>{
+  const v={start:$('start').value,end:$('end').value,total:+$('total').value,done:+$('done').value},len=num(v.end)-num(v.start);
+  const er=!(len>0&&len<=1500)?'Kies een einddatum na de startdatum, hooguit vier jaar later.':!(Number.isInteger(v.total)&&v.total>0&&v.total<=1500)?'Vul een geheel aantal lesdagen in, van 1 tot 1500.':!(Number.isInteger(v.done)&&v.done>=0&&v.done<=v.total)?'Lesdagen gehad moet tussen 0 en het totaal liggen.':'';
+  $('err').textContent=er;if(er)return;
+  if(e.target.id==='done')v.on=iso(now());S={...S,...v};save();draw();tick()};
+$('reset').onclick=()=>{S={...base};$('err').textContent='';save();fill();draw();tick()};
+fill();draw();tick();setInterval(tick,1000);
+}</script></body></html>
